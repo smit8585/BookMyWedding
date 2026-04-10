@@ -1,11 +1,5 @@
 {
   "framework": "nextjs",
-  "buildCommand": "prisma generate && next build",
-  "installCommand": "npm install",
-  "env": {
-    "DATABASE_URL": "@database_url",
-    "DIRECT_URL": "@direct_url",
-    "JWT_SECRET": "@jwt_secret",
-    "NEXT_PUBLIC_APP_URL": "@next_public_app_url"
-  }
+  "buildCommand": "prisma migrate deploy && prisma generate && next build",
+  "installCommand": "npm install"
 }
