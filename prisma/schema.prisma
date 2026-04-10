@@ -1,0 +1,123 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("CUSTOMER") // CUSTOMER | PARTNER | ADMIN
+  avatar    String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  partner  PartnerProfile?
+  quotes   QuoteRequest[]  @relation("CustomerQuotes")
+  reviews  Review[]        @relation("CustomerReviews")
+}
+
+model PartnerProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName String
+  category     String   // VENUE | DECORATION | CATERING | PHOTOGRAPHY | MUSIC | PLANNING | BEAUTY | ENTERTAINMENT | TRANSPORT | CLEANING
+  description  String
+  location     String
+  priceRange   String?  // e.g. "₹50,000 - ₹2,00,000"
+  website      String?
+  instagram    String?
+  coverImage   String?
+  verified     Boolean  @default(false)
+  featured     Boolean  @default(false)
+  yearsExp     Int?
+  eventsCount  Int      @default(0)
+  rating       Float    @default(0)
+  reviewCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  services    Service[]
+  portfolio   PortfolioPost[]
+  quotes      QuoteRequest[]  @relation("PartnerQuotes")
+  reviews     Review[]
+  tags        PartnerTag[]
+}
+
+model Service {
+  id          String         @id @default(cuid())
+  partnerId   String
+  partner     PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  name        String
+  description String
+  price       Float?
+  priceUnit   String?        // per_event | per_hour | per_person | per_day
+  createdAt   DateTime       @default(now())
+}
+
+model PortfolioPost {
+  id          String         @id @default(cuid())
+  partnerId   String
+  partner     PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  imageUrl    String
+  eventType   String?
+  eventDate   DateTime?
+  location    String?
+  likes       Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model QuoteRequest {
+  id          String         @id @default(cuid())
+  customerId  String
+  customer    User           @relation("CustomerQuotes", fields: [customerId], references: [id])
+  partnerId   String
+  partner     PartnerProfile @relation("PartnerQuotes", fields: [partnerId], references: [id])
+  eventType   String
+  eventDate   DateTime
+  guestCount  Int?
+  location    String
+  message     String
+  budget      Float?
+  status      String         @default("PENDING") // PENDING | RESPONDED | ACCEPTED | REJECTED | COMPLETED
+  response    String?
+  quotedPrice Float?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  review Review?
+}
+
+model Review {
+  id             String         @id @default(cuid())
+  customerId     String
+  customer       User           @relation("CustomerReviews", fields: [customerId], references: [id])
+  partnerId      String
+  partner        PartnerProfile @relation(fields: [partnerId], references: [id])
+  quoteRequestId String?        @unique
+  quoteRequest   QuoteRequest?  @relation(fields: [quoteRequestId], references: [id])
+  rating         Int
+  comment        String
+  eventType      String?
+  createdAt      DateTime       @default(now())
+}
+
+model PartnerTag {
+  id        String         @id @default(cuid())
+  partnerId String
+  partner   PartnerProfile @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  tag       String
+}
