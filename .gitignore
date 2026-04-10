@@ -37,3 +37,6 @@ next-env.d.ts
 # Database
 /prisma/*.db
 /prisma/*.db-journal
+
+# Prisma migrations lock (keep /prisma/migrations tracked)
+prisma/migrations/migration_lock.toml
